@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vikas Kumar — Operations & Process Automation Specialist</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        obsidian: '#06090F',
+                        surface: '#0D131F',
+                        surfaceHover: '#131C2E',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #06090F;
+            color: #E2E8F0;
+            background-image:
+                radial-gradient(ellipse 80% 50% at 50% -15%, rgba(6, 182, 212, 0.16), transparent 65%),
+                linear-gradient(to right, rgba(30, 41, 59, 0.22) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 41, 59, 0.22) 1px, transparent 1px);
+            background-size: 100% 100%, 48px 48px, 48px 48px;
+            overflow-x: hidden;
+        }
+
+        /* Interactive Mouse Spotlight */
+        #spotlight {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background: radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(6, 182, 212, 0.09), transparent 45%);
+            transition: opacity 0.3s ease;
+        }
+
+        /* 3D Tilt Card */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.15s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        .tilt-card:hover {
+            box-shadow: 0 20px 40px -15px rgba(6, 182, 212, 0.18);
+        }
+
+        /* Terminal Blinking Cursor */
+        .cursor-blink {
+            display: inline-block;
+            width: 8px;
+            height: 15px;
+            background-color: #22D3EE;
+            vertical-align: middle;
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Print / PDF Stylesheet */
+        @media print {
+            .no-print, #spotlight, #cmd-palette-modal, #project-modal {
+                display: none !important;
+            }
+            body {
+                background: #FFFFFF !important;
+                background-image: none !important;
+                color: #0F172A !important;
+            }
+            .print-clean {
+                background: #FFFFFF !important;
+                border-color: #CBD5E1 !important;
+                color: #0F172A !important;
+                box-shadow: none !important;
+            }
+            .print-text-dark {
+                color: #0F172A !important;
+            }
+            .print-text-muted {
+                color: #475569 !important;
+            }
+            section {
+                padding-top: 1.5rem !important;
+                padding-bottom: 1.5rem !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Mouse Spotlight Overlay -->
+    <div id="spotlight" class="no-print"></div>
+
+    <!-- Sticky Top Navigation Bar -->
+    <header class="no-print sticky top-0 z-40 border-b border-slate-800/80 bg-obsidian/85 backdrop-blur-md">
+        <div class="h-[2px] w-full bg-gradient-to-r from-cyan-500 via-emerald-400 to-cyan-500 opacity-80"></div>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="#about" class="font-mono text-sm font-semibold tracking-wider text-white flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-sm bg-gradient-to-tr from-cyan-400 to-emerald-400"></span>
+                VIKAS<span class="text-cyan-400">.OPS</span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-6 text-xs font-mono text-slate-400">
+                <a href="#competencies" class="hover:text-cyan-400 transition-colors">01.COMPETENCIES</a>
+                <a href="#projects" class="hover:text-cyan-400 transition-colors">02.PROJECTS</a>
+                <a href="#experience" class="hover:text-cyan-400 transition-colors">03.EXPERIENCE</a>
+                <a href="#achievements" class="hover:text-cyan-400 transition-colors">04.ACHIEVEMENTS</a>
+                <a href="#education" class="hover:text-cyan-400 transition-colors">05.EDUCATION</a>
+            </nav>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openCmdPalette()" class="hidden sm:inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-400 hover:text-cyan-300 border border-slate-700/80 text-xs font-mono transition-all cursor-pointer" title="Open Command Palette">
+                    <i data-lucide="search" class="w-3.5 h-3.5"></i>
+                    <span>Menu</span>
+                    <kbd class="px-1.5 py-0.5 rounded bg-obsidian border border-slate-700 text-[10px] text-slate-400">Ctrl+K</kbd>
+                </button>
+                <button onclick="window.print()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs sm:text-sm font-mono font-medium transition-all cursor-pointer">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Print / PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+
+        <!-- Hero Section -->
+        <section id="about" class="pt-14 pb-16 sm:pt-20 sm:pb-20 border-b border-slate-800/60">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                <div class="lg:col-span-7">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-xs mb-6 no-print">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>SYSTEM_ONLINE // AVAILABLE_FOR_IMPACT</span>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-6 mb-6">
+                        <!-- Tech HUD Profile Photo Frame -->
+                        <div class="relative group w-28 h-28 sm:w-32 sm:h-32 shrink-0">
+                            <div class="absolute -inset-1 rounded-2xl bg-gradient-to-tr from-cyan-500/40 via-emerald-400/30 to-cyan-500/40 blur-md opacity-70 group-hover:opacity-100 transition-opacity"></div>
+                            <div class="relative w-full h-full rounded-2xl border-2 border-cyan-400/60 bg-surface overflow-hidden shadow-xl shadow-cyan-500/20 flex items-center justify-center">
+                                <img id="profile-photo-img" src="https://placehold.co/320x320/0D131F/22D3EE?text=BLAZER+PHOTO" alt="Vikas Kumar Profile Photo" class="w-full h-full object-cover object-top" />
+                            </div>
+                            <!-- Corner HUD Ticks -->
+                            <span class="absolute -top-1 -left-1 w-3 h-3 border-t-2 border-l-2 border-emerald-400 rounded-tl-sm"></span>
+                            <span class="absolute -bottom-1 -right-1 w-3 h-3 border-b-2 border-r-2 border-emerald-400 rounded-br-sm"></span>
+                            <!-- Upload Trigger Overlay -->
+                            <label for="photo-upload-input" class="no-print absolute inset-0 rounded-2xl bg-obsidian/75 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center cursor-pointer text-cyan-300 font-mono text-[10px] gap-1">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                                <span>UPLOAD</span>
+                            </label>
+                            <input id="photo-upload-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+                        </div>
+
+                        <div>
+                            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white print-text-dark mb-2">
+                                Vikas Kumar
+                            </h1>
+                            <p class="text-lg sm:text-xl font-medium text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400 print-text-dark">
+                                Operations &amp; Process Automation Specialist <span class="text-slate-600 font-light mx-1">|</span> Backend Executive
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-slate-400 print-text-muted mb-7 font-mono">
+                        <span class="inline-flex items-center gap-1.5">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-cyan-400"></i>
+                            Bhondsi, Gurugram, Haryana
+                        </span>
+                        <a href="tel:+919896873022" class="inline-flex items-center gap-1.5 hover:text-cyan-400 transition-colors">
+                            <i data-lucide="phone" class="w-4 h-4 text-emerald-400"></i>
+                            +91 9896873022
+                        </a>
+                        <a href="mailto:mrbrahmavanshi@gmail.com" class="inline-flex items-center gap-1.5 hover:text-cyan-400 transition-colors">
+                            <i data-lucide="mail" class="w-4 h-4 text-cyan-400"></i>
+                            mrbrahmavanshi@gmail.com
+                        </a>
+                    </div>
+
+                    <p class="text-base sm:text-lg text-slate-300 print-text-dark leading-relaxed max-w-3xl mb-9">
+                        Results-driven Operations &amp; Backend Executive combining deep expertise in <span class="text-white print-text-dark font-medium">AIS/VLTD compliance management</span>, <span class="text-white print-text-dark font-medium">Vahan portal automation</span>, and <span class="text-white print-text-dark font-medium">team leadership</span>. Proven track record of engineering custom automation utilities, tracking calendars, and real-time performance dashboards that eliminate manual bottlenecks and accelerate team output.
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-4 no-print">
+                        <a href="#projects" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-obsidian font-semibold text-sm hover:opacity-90 transition-opacity shadow-lg shadow-cyan-500/15">
+                            <i data-lucide="terminal" class="w-4 h-4"></i>
+                            View Automation Projects
+                        </a>
+                        <button onclick="openCmdPalette()" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-surface hover:bg-surfaceHover border border-slate-700 text-slate-200 font-medium text-sm transition-colors cursor-pointer">
+                            <i data-lucide="command" class="w-4 h-4 text-cyan-400"></i>
+                            Launch Command Palette
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Interactive Live Terminal Card -->
+                <div class="lg:col-span-5 no-print">
+                    <div class="rounded-2xl bg-[#04070D]/95 border border-slate-800 shadow-2xl overflow-hidden backdrop-blur-md">
+                        <div class="flex items-center justify-between px-4 py-3 bg-slate-900/90 border-b border-slate-800">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                            </div>
+                            <span class="font-mono text-[11px] text-slate-400">vikas@automation: ~/portfolio</span>
+                            <button onclick="runTerminalDemo()" class="text-[11px] font-mono text-cyan-400 hover:text-cyan-300 cursor-pointer">↻ Replay</button>
+                        </div>
+                        <div id="terminal-body" class="p-5 font-mono text-xs sm:text-sm space-y-2.5 min-h-[250px] text-slate-300 leading-relaxed">
+                            <!-- Filled dynamically by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Impact Metrics Strip -->
+            <div class="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-4 rounded-2xl bg-surface/80 border border-slate-800/90 backdrop-blur-sm hover:border-cyan-500/40 transition-colors print-clean">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400 print-text-dark">4+ Modules</div>
+                    <div class="text-xs font-mono text-slate-400 print-text-muted mt-1">VAHAN 4.0 Automation Suite</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-surface/80 border border-slate-800/90 backdrop-blur-sm hover:border-emerald-500/40 transition-colors print-clean">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-white print-text-dark">2x R&amp;R</div>
+                    <div class="text-xs font-mono text-slate-400 print-text-muted mt-1">Award Winner @ Flipkart</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-surface/80 border border-slate-800/90 backdrop-blur-sm hover:border-cyan-500/40 transition-colors print-clean">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-white print-text-dark">8+ Years</div>
+                    <div class="text-xs font-mono text-slate-400 print-text-muted mt-1">Ops, Data &amp; Leadership</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-surface/80 border border-slate-800/90 backdrop-blur-sm hover:border-emerald-500/40 transition-colors print-clean">
+                    <div class="text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 print-text-dark">Author</div>
+                    <div class="text-xs font-mono text-slate-400 print-text-muted mt-1">Published &amp; Google Indexed</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Automation Projects -->
+        <section id="projects" class="py-16 border-b border-slate-800/60">
+            <div class="flex items-center justify-between gap-3 mb-8 flex-wrap">
+                <div class="flex items-center gap-3">
+                    <span class="font-mono text-xs text-emerald-400 px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20">02</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white print-text-dark">Featured Automation Projects</h2>
+                </div>
+                <span class="font-mono text-[11px] text-cyan-400 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 no-print">
+                    FLAGSHIP: VAHAN 4.0 — AIS-140 VLTD SUITE
+                </span>
+            </div>
+
+            <!-- Interactive VAHAN 4.0 Command Center Showcase -->
+            <div class="mb-8 rounded-2xl bg-surface border border-cyan-500/30 p-6 sm:p-8 shadow-2xl shadow-cyan-500/5 print-clean">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-5 border-b border-slate-800">
+                    <div>
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono text-[10px] uppercase tracking-wider">Live Production Tool</span>
+                            <span class="font-mono text-[11px] text-slate-400">Local Server Architecture • 127.0.0.1:5000</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white print-text-dark">VAHAN 4.0 — AIS-140 VLTD Automation Command Center</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-2 no-print" id="vahan-tabs">
+                        <button onclick="switchVahanModule('autotag')" data-mod="autotag" class="vahan-tab px-3 py-1.5 rounded-lg font-mono text-xs border transition-all cursor-pointer bg-cyan-500/20 text-cyan-300 border-cyan-500/40">01 // AUTOTAG</button>
+                        <button onclick="switchVahanModule('activation')" data-mod="activation" class="vahan-tab px-3 py-1.5 rounded-lg font-mono text-xs border transition-all cursor-pointer bg-slate-900 text-slate-400 border-slate-800 hover:text-white">02 // ACTIVATION</button>
+                        <button onclick="switchVahanModule('print')" data-mod="print" class="vahan-tab px-3 py-1.5 rounded-lg font-mono text-xs border transition-all cursor-pointer bg-slate-900 text-slate-400 border-slate-800 hover:text-white">03 // PRINT &amp; UPLOAD</button>
+                        <button onclick="switchVahanModule('tagcheck')" data-mod="tagcheck" class="vahan-tab px-3 py-1.5 rounded-lg font-mono text-xs border transition-all cursor-pointer bg-slate-900 text-slate-400 border-slate-800 hover:text-white">04 // TAG CHECK</button>
+                    </div>
+                </div>
+                <div id="vahan-module-preview" class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Project 1 -->
+                <div class="tilt-card flex flex-col justify-between p-6 rounded-2xl bg-surface border border-slate-800/90 hover:border-cyan-500/50 transition-all duration-300 print-clean">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">Flagship Tool</span>
+                            <i data-lucide="radar" class="w-5 h-5 text-slate-500 no-print"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white print-text-dark mb-2">Auto VLTD Tag Checker</h3>
+                        <p class="text-sm text-slate-400 print-text-muted leading-relaxed mb-4">
+                            Engineered an automated checker to instantly verify VLTD tagging status directly on the Vahan portal, eliminating manual lookups and reducing turnaround time.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="font-mono text-[11px] text-emerald-400">Vahan Portal</span>
+                        <button onclick="openProjectModal('checker')" class="no-print text-xs font-mono text-cyan-400 hover:underline cursor-pointer">Inspect →</button>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="tilt-card flex flex-col justify-between p-6 rounded-2xl bg-surface border border-slate-800/90 hover:border-emerald-500/50 transition-all duration-300 print-clean">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">End-to-End</span>
+                            <i data-lucide="file-check-2" class="w-5 h-5 text-slate-500 no-print"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white print-text-dark mb-2">Auto Tagging &amp; Certificate Generator</h3>
+                        <p class="text-sm text-slate-400 print-text-muted leading-relaxed mb-4">
+                            Built an end-to-end automation workflow for device tagging and permit certificate generation on the Vahan portal, minimizing human error and scaling output.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="font-mono text-[11px] text-cyan-400">Workflow Auto</span>
+                        <button onclick="openProjectModal('generator')" class="no-print text-xs font-mono text-emerald-400 hover:underline cursor-pointer">Inspect →</button>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="tilt-card flex flex-col justify-between p-6 rounded-2xl bg-surface border border-slate-800/90 hover:border-cyan-500/50 transition-all duration-300 print-clean">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">Streamlit App</span>
+                            <i data-lucide="calendar-clock" class="w-5 h-5 text-slate-500 no-print"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white print-text-dark mb-2">Topup Calendar (Smart Tracker)</h3>
+                        <p class="text-sm text-slate-400 print-text-muted leading-relaxed mb-4">
+                            Interactive Streamlit web app that calculates exact remaining days, exact top-up (months &amp; days), and rounded full-month top-ups across 1-Year and 2-Year validity horizons.
+                        </p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between">
+                        <span class="font-mono text-[11px] text-emerald-400">Python • Streamlit</span>
+                        <button onclick="openProjectModal('dashboards')" class="no-print text-xs font-mono text-cyan-400 hover:underline cursor-pointer">Inspect →</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Professional Experience -->
+        <section id="experience" class="py-16 border-b border-slate-800/60">
+            <div class="flex items-center gap-3 mb-8">
+                <span class="font-mono text-xs text-cyan-400 px-2.5 py-1 rounded bg-cyan-500/10 border border-cyan-500/20">03</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-white print-text-dark">Professional Experience</h2>
+            </div>
+
+            <div class="relative pl-6 sm:pl-8 border-l border-slate-800 space-y-10">
+                <!-- Role 1 -->
+                <div class="relative">
+                    <span class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3.5 h-3.5 rounded-full bg-cyan-400 ring-4 ring-obsidian"></span>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2">
+                        <h3 class="text-lg font-bold text-white print-text-dark">Backend Executive – AIS Certification Team</h3>
+                        <span class="font-mono text-xs text-cyan-400">Sep 2026 – Present</span>
+                    </div>
+                    <p class="text-sm font-medium text-emerald-400 mb-3">WheelsEye</p>
+                    <ul class="space-y-2 text-sm text-slate-300 print-text-muted list-disc list-inside">
+                        <li>Spearhead end-to-end AIS compliance, government portal certifications, and device eSIM verification workflows.</li>
+                        <li>Process Vehicle Location Tracking Device (VLTD) installations and permit certificate renewals with high accuracy.</li>
+                        <li>Transformed manual reporting into automated tracking systems using custom Google Sheets, dashboards, and web utilities.</li>
+                    </ul>
+                </div>
+
+                <!-- Role 2 -->
+                <div class="relative">
+                    <span class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3.5 h-3.5 rounded-full bg-slate-600 ring-4 ring-obsidian"></span>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2">
+                        <h3 class="text-lg font-bold text-white print-text-dark">Shift Manager</h3>
+                        <span class="font-mono text-xs text-slate-400">Feb 2025 – Mar 2026</span>
+                    </div>
+                    <p class="text-sm font-medium text-slate-300 mb-3">Bistro, Gurugram</p>
+                    <ul class="space-y-2 text-sm text-slate-300 print-text-muted list-disc list-inside">
+                        <li>Directed daily shift operations, staff scheduling, and floor coordination to deliver seamless customer experiences.</li>
+                        <li>Resolved real-time operational bottlenecks while maintaining high team productivity and service standards.</li>
+                    </ul>
+                </div>
+
+                <!-- Role 3 -->
+                <div class="relative">
+                    <span class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3.5 h-3.5 rounded-full bg-slate-600 ring-4 ring-obsidian"></span>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2">
+                        <h3 class="text-lg font-bold text-white print-text-dark">Team Leader – Sales (Telecalling)</h3>
+                        <span class="font-mono text-xs text-slate-400">6 Months</span>
+                    </div>
+                    <p class="text-sm font-medium text-slate-300 mb-3">Freelancer Waala</p>
+                    <ul class="space-y-2 text-sm text-slate-300 print-text-muted list-disc list-inside">
+                        <li>Led and coached a sales calling team, consistently driving lead conversions and daily target achievement.</li>
+                        <li>Monitored call quality, tracked KPIs, and implemented performance feedback loops.</li>
+                    </ul>
+                </div>
+
+                <!-- Role 4 -->
+                <div class="relative">
+                    <span class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3.5 h-3.5 rounded-full bg-slate-600 ring-4 ring-obsidian"></span>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2">
+                        <h3 class="text-lg font-bold text-white print-text-dark">Wedding Planner</h3>
+                        <span class="font-mono text-xs text-slate-400">Aug 2021 – 2023</span>
+                    </div>
+                    <p class="text-sm font-medium text-slate-300 mb-3">Ashirwad Wedding Planner, Indore</p>
+                    <ul class="space-y-2 text-sm text-slate-300 print-text-muted list-disc list-inside">
+                        <li>Orchestrated end-to-end event logistics, vendor negotiations, and client expectations under tight deadlines.</li>
+                    </ul>
+                </div>
+
+                <!-- Role 5 -->
+                <div class="relative">
+                    <span class="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3.5 h-3.5 rounded-full bg-slate-600 ring-4 ring-obsidian"></span>
+                    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 mb-2">
+                        <h3 class="text-lg font-bold text-white print-text-dark">Data Entry Operator &amp; Planning Member</h3>
+                        <span class="font-mono text-xs text-slate-400">Jan 2018 – Mar 2021</span>
+                    </div>
+                    <p class="text-sm font-medium text-slate-300 mb-3">Flipkart, Bilaspur, Gurugram</p>
+                    <ul class="space-y-2 text-sm text-slate-300 print-text-muted list-disc list-inside">
+                        <li>Managed high-volume data operations, inventory tracking, and dispatch planning with zero-error discipline.</li>
+                        <li>Awarded <span class="text-emerald-400 font-medium">R&amp;R (Rewards &amp; Recognition) twice in 2019</span> for exceptional speed and accuracy.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Achievements & Education -->
+        <section id="achievements" class="py-16 border-b border-slate-800/60">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                <!-- Achievements -->
+                <div>
+                    <div class="flex items-center gap-3 mb-6">
+                        <span class="font-mono text-xs text-emerald-400 px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20">04</span>
+                        <h2 class="text-2xl font-bold text-white print-text-dark">Achievements</h2>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-xl bg-surface border border-slate-800/90 print-clean">
+                            <h3 class="font-semibold text-white print-text-dark text-sm">2x R&amp;R Award Winner</h3>
+                            <p class="text-xs text-slate-400 print-text-muted mt-1">Flipkart (2019) — Recognized for operational excellence.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-surface border border-slate-800/90 print-clean">
+                            <h3 class="font-semibold text-white print-text-dark text-sm">District-Level Field Hockey Champion</h3>
+                            <p class="text-xs text-slate-400 print-text-muted mt-1">2014 — Competitive team leadership &amp; discipline.</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-surface border border-slate-800/90 print-clean">
+                            <h3 class="font-semibold text-white print-text-dark text-sm">Published Author (Pen Name: Mratyunjay Brahmavanshi)</h3>
+                            <p class="text-xs text-slate-400 print-text-muted mt-1">Indexed on Google Search for the debut book <em>'Andekha Sangharsh'</em>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Education -->
+                <div id="education">
+                    <div class="flex items-center gap-3 mb-6">
+                        <span class="font-mono text-xs text-cyan-400 px-2.5 py-1 rounded bg-cyan-500/10 border border-cyan-500/20">05</span>
+                        <h2 class="text-2xl font-bold text-white print-text-dark">Education</h2>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-xl bg-surface border border-slate-800/90 print-clean">
+                            <div class="flex justify-between items-start gap-2">
+                                <h3 class="font-semibold text-white print-text-dark text-sm">B.Sc. in Mathematics</h3>
+                                <span class="font-mono text-xs text-cyan-400">May 2019</span>
+                            </div>
+                            <p class="text-xs text-slate-400 print-text-muted mt-1">Bundelkhand University, Jhansi</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-surface border border-slate-800/90 print-clean">
+                            <div class="flex justify-between items-start gap-2">
+                                <h3 class="font-semibold text-white print-text-dark text-sm">Intermediate (12th)</h3>
+                                <span class="font-mono text-xs text-slate-400">2016</span>
+                            </div>
+                            <p class="text-xs text-slate-400 print-text-muted mt-1">Allahabad Board</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-surface border border-slate-800/90 print-clean">
+                            <div class="flex justify-between items-start gap-2">
+                                <h3 class="font-semibold text-white print-text-dark text-sm">High School (10th)</h3>
+                                <span class="font-mono text-xs text-slate-400">2014</span>
+                            </div>
+                            <p class="text-xs text-slate-400 print-text-muted mt-1">Allahabad Board</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Personal Details Footer Card -->
+        <footer class="pt-12">
+            <div class="p-6 rounded-2xl bg-surface border border-slate-800/90 print-clean">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-xs">
+                    <div>
+                        <span class="font-mono text-slate-500 uppercase">Date of Birth</span>
+                        <p class="text-slate-200 print-text-dark mt-1 font-medium">20 May 2000</p>
+                    </div>
+                    <div>
+                        <span class="font-mono text-slate-500 uppercase">Father's Name</span>
+                        <p class="text-slate-200 print-text-dark mt-1 font-medium">Shiv Shankar</p>
+                    </div>
+                    <div>
+                        <span class="font-mono text-slate-500 uppercase">Permanent Address</span>
+                        <p class="text-slate-200 print-text-dark mt-1 font-medium">Patel Nagar, Orai, Jalaun, UP</p>
+                    </div>
+                    <div>
+                        <span class="font-mono text-slate-500 uppercase">Interests</span>
+                        <p class="text-slate-200 print-text-dark mt-1 font-medium">Book Writing, Reading, Paragliding, Mountain Climbing</p>
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Project Details Modal -->
+    <div id="project-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-lg rounded-2xl bg-surface border border-slate-700 shadow-2xl p-6">
+            <div class="flex items-start justify-between gap-4 mb-4">
+                <div>
+                    <span id="modal-tag" class="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">Project</span>
+                    <h3 id="modal-title" class="text-xl font-bold text-white mt-2">Project Title</h3>
+                </div>
+                <button onclick="closeProjectModal()" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p id="modal-desc" class="text-sm text-slate-300 leading-relaxed mb-4"></p>
+            <div class="p-4 rounded-xl bg-obsidian border border-slate-800">
+                <h4 class="font-mono text-[11px] text-emerald-400 uppercase mb-2">Impact Highlights</h4>
+                <ul id="modal-points" class="text-xs text-slate-300 space-y-1.5 list-disc list-inside"></ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Command Palette Modal (Ctrl+K) -->
+    <div id="cmd-palette-modal" class="no-print fixed inset-0 z-50 hidden items-start justify-center pt-[15vh] p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-lg rounded-2xl bg-surface border border-slate-700 shadow-2xl overflow-hidden">
+            <div class="flex items-center gap-3 px-4 py-3.5 border-b border-slate-800">
+                <i data-lucide="terminal" class="w-4 h-4 text-cyan-400"></i>
+                <input id="cmd-input" type="text" placeholder="Type a command or jump to section..." class="w-full bg-transparent text-sm text-white placeholder-slate-500 outline-none font-mono" autocomplete="off" />
+                <button onclick="closeCmdPalette()" class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-400 cursor-pointer">ESC</button>
+            </div>
+            <div class="p-2 max-h-72 overflow-y-auto space-y-1 text-sm">
+                <button onclick="cmdAction('scroll', '#projects')" class="cmd-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-cyan-500/10 hover:text-cyan-300 transition-colors cursor-pointer text-left">
+                    <span class="flex items-center gap-2.5"><i data-lucide="radar" class="w-4 h-4"></i> View Featured Automation Projects</span>
+                    <span class="font-mono text-[10px] text-slate-500">JUMP</span>
+                </button>
+                <button onclick="cmdAction('scroll', '#experience')" class="cmd-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-cyan-500/10 hover:text-cyan-300 transition-colors cursor-pointer text-left">
+                    <span class="flex items-center gap-2.5"><i data-lucide="briefcase" class="w-4 h-4"></i> Professional Experience Timeline</span>
+                    <span class="font-mono text-[10px] text-slate-500">JUMP</span>
+                </button>
+                <button onclick="cmdAction('project', 'checker')" class="cmd-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-emerald-500/10 hover:text-emerald-300 transition-colors cursor-pointer text-left">
+                    <span class="flex items-center gap-2.5"><i data-lucide="shield-check" class="w-4 h-4"></i> Inspect: Auto VLTD Tag Checker</span>
+                    <span class="font-mono text-[10px] text-slate-500">MODAL</span>
+                </button>
+                <button onclick="cmdAction('project', 'generator')" class="cmd-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-emerald-500/10 hover:text-emerald-300 transition-colors cursor-pointer text-left">
+                    <span class="flex items-center gap-2.5"><i data-lucide="file-check-2" class="w-4 h-4"></i> Inspect: Auto Tagging &amp; Certificate Generator</span>
+                    <span class="font-mono text-[10px] text-slate-500">MODAL</span>
+                </button>
+                <button onclick="cmdAction('print')" class="cmd-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-300 hover:bg-cyan-500/10 hover:text-cyan-300 transition-colors cursor-pointer text-left">
+                    <span class="flex items-center gap-2.5"><i data-lucide="printer" class="w-4 h-4"></i> Print / Export Clean PDF Resume</span>
+                    <span class="font-mono text-[10px] text-slate-500">ACTION</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Lucide icons safely
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+
+        // Interactive Mouse Spotlight
+        const spotlight = document.getElementById('spotlight');
+        document.addEventListener('mousemove', (e) => {
+            if (!spotlight) return;
+            spotlight.style.setProperty('--mouse-x', `${e.clientX}px`);
+            spotlight.style.setProperty('--mouse-y', `${e.clientY}px`);
+        });
+
+        // 3D Tilt Effect on Project Cards
+        document.querySelectorAll('.tilt-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -6;
+                const rotateY = ((x - centerX) / centerX) * 6;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+            });
+        });
+
+        // Live Terminal Boot Sequence
+        const terminalLines = [
+            { text: '$ whoami', color: 'text-cyan-400' },
+            { text: '> Vikas Kumar — Ops & Automation Specialist', color: 'text-slate-200' },
+            { text: '$ status --current-role', color: 'text-cyan-400' },
+            { text: '> Backend Executive @ WheelsEye (AIS Team)', color: 'text-emerald-400' },
+            { text: '$ launch vahan4.0 --modules=all', color: 'text-cyan-400' },
+            { text: '> [OK] 01 // AUTOTAG (Sheet/CSV Bulk Engine)', color: 'text-slate-300' },
+            { text: '> [OK] 03 // PRINT & UPLOAD (Fitment PDF Repo)', color: 'text-slate-300' },
+            { text: '> [OK] 04 // TAG CHECK (Live Serial Verifier)', color: 'text-slate-300' },
+            { text: '$ echo "Press Ctrl+K for Command Palette"', color: 'text-amber-300' }
+        ];
+
+        let termTimer;
+        function runTerminalDemo() {
+            const body = document.getElementById('terminal-body');
+            if (!body) return;
+            clearTimeout(termTimer);
+            body.innerHTML = '';
+            let i = 0;
+            function nextLine() {
+                if (i < terminalLines.length) {
+                    const line = document.createElement('div');
+                    line.className = terminalLines[i].color;
+                    line.textContent = terminalLines[i].text;
+                    body.appendChild(line);
+                    i++;
+                    termTimer = setTimeout(nextLine, 260);
+                } else {
+                    const cursorLine = document.createElement('div');
+                    cursorLine.innerHTML = '<span class="text-cyan-400">$</span> <span class="cursor-blink"></span>';
+                    body.appendChild(cursorLine);
+                }
+            }
+            nextLine();
+        }
+        runTerminalDemo();
+
+        // Interactive VAHAN 4.0 Module Switcher
+        const vahanModules = {
+            autotag: {
+                badge: 'MODULE 01 • BULK TAGGING ENGINE',
+                title: 'Auto Tagging with Live Portal Telemetry',
+                desc: 'Directly paste Google Sheet/Excel rows or upload CSV files to execute automated VLTD device tagging on the Vahan portal with real-time queue status, screenshot capture, and CSV export.',
+                highlights: ['Paste Sheet Data & CSV Auto-Read', 'Live Vahan Portal Telemetry Table', 'Automated Remarks & Export CSV Report']
+            },
+            activation: {
+                badge: 'MODULE 02 • IN DEVELOPMENT',
+                title: 'OTP Activation Module (v8.100)',
+                desc: 'Upcoming dedicated module engineered to streamline OTP-based device activation workflows inside the same VAHAN 4.0 desktop suite.',
+                highlights: ['Unified Session Management', 'Secure Credential & OTP Workflow', 'Seamless Integration with AutoTag']
+            },
+            print: {
+                badge: 'MODULE 03 • PDF AUTOMATION',
+                title: 'Fitment Certificate Print & Upload',
+                desc: 'Enter bulk vehicle registration numbers to automatically download Fitment Certificates, rename and archive PDFs in a built-in repository, and upload Fitment Letters effortlessly.',
+                highlights: ['Bulk Vehicle Registration Loader', 'Generated Fitment PDF Repository', 'One-Click Download All & Status Tracker']
+            },
+            tagcheck: {
+                badge: 'MODULE 04 • VERIFICATION SUITE',
+                title: 'Device Serial & Bulk Tag Check',
+                desc: 'Verifies whether a vehicle is Free, Already Tagged, or linked to another device serial number directly on the Vahan portal with instant summary counters and Excel/CSV report export.',
+                highlights: ['Serial Number + Bulk Vehicle Queue', 'Instant Counters: Free / Tagged / Other', 'Exportable Tag Check Audit Report']
+            }
+        };
+
+        function switchVahanModule(modKey) {
+            const m = vahanModules[modKey];
+            const container = document.getElementById('vahan-module-preview');
+            if (!m || !container) return;
+
+            document.querySelectorAll('.vahan-tab').forEach(btn => {
+                const active = btn.dataset.mod === modKey;
+                btn.className = active
+                    ? 'vahan-tab px-3 py-1.5 rounded-lg font-mono text-xs border transition-all cursor-pointer bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+                    : 'vahan-tab px-3 py-1.5 rounded-lg font-mono text-xs border transition-all cursor-pointer bg-slate-900 text-slate-400 border-slate-800 hover:text-white';
+            });
+
+            container.innerHTML = `
+                <div class="md:col-span-7">
+                    <span class="font-mono text-[11px] text-emerald-400 uppercase tracking-wider">${m.badge}</span>
+                    <h4 class="text-xl font-bold text-white print-text-dark mt-2 mb-3">${m.title}</h4>
+                    <p class="text-sm text-slate-300 print-text-muted leading-relaxed">${m.desc}</p>
+                </div>
+                <div class="md:col-span-5 p-4 rounded-xl bg-obsidian border border-slate-800 print-clean">
+                    <p class="font-mono text-[10px] text-slate-500 uppercase mb-3">Key Capabilities</p>
+                    <ul class="space-y-2 text-xs text-slate-200 print-text-dark">
+                        ${m.highlights.map(h => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>${h}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+        switchVahanModule('autotag');
+
+        // Project Details Data & Modal
+        const projectDetails = {
+            checker: {
+                tag: 'Vahan Portal Utility',
+                title: 'Auto VLTD Tag Checker',
+                desc: 'Engineered an automated verification utility that checks Vehicle Location Tracking Device (VLTD) tagging status directly on the Vahan portal, replacing slow manual lookups.',
+                points: [
+                    'Eliminates repetitive manual checks on government portals.',
+                    'Accelerates daily verification turnaround time for the AIS Certification team.',
+                    'Minimizes status misreporting and improves compliance accuracy.'
+                ]
+            },
+            generator: {
+                tag: 'End-to-End Automation',
+                title: 'Auto Tagging & Certificate Generator',
+                desc: 'Built an integrated workflow to automate device tagging and permit certificate generation on the Vahan portal from start to finish.',
+                points: [
+                    'Streamlines high-volume certification requests with consistent formatting.',
+                    'Reduces human error during data entry and certificate issuance.',
+                    'Enables the operations team to scale daily output effortlessly.'
+                ]
+            },
+            dashboards: {
+                tag: 'Streamlit Web App • Operational Suite',
+                title: 'Topup Calendar & Dashboards',
+                desc: 'Built an interactive Streamlit web app (Topup Calendar) alongside internal dashboards like IPP, Performance Dashboard, Top-up Sheets, and Master Visibility Analysis.',
+                points: [
+                    'Instant 1-Year & 2-Year target validity horizon calculation from Plan Expiry Date.',
+                    'Breaks down Total Days, Exact Topup (Months & Days), and Full Rounded Topup.',
+                    'Includes smart input validation with custom user-friendly warning dialogs.'
+                ]
+            }
+        };
+
+        const projectModal = document.getElementById('project-modal');
+        function openProjectModal(key) {
+            const data = projectDetails[key];
+            if (!data || !projectModal) return;
+            document.getElementById('modal-tag').textContent = data.tag;
+            document.getElementById('modal-title').textContent = data.title;
+            document.getElementById('modal-desc').textContent = data.desc;
+            const ul = document.getElementById('modal-points');
+            ul.innerHTML = data.points.map(p => `<li>${p}</li>`).join('');
+            projectModal.classList.remove('hidden');
+            projectModal.classList.add('flex');
+        }
+
+        function closeProjectModal() {
+            if (!projectModal) return;
+            projectModal.classList.add('hidden');
+            projectModal.classList.remove('flex');
+        }
+
+        projectModal.addEventListener('click', (e) => {
+            if (e.target === projectModal) closeProjectModal();
+        });
+
+        // Command Palette (Ctrl+K)
+        const cmdModal = document.getElementById('cmd-palette-modal');
+        const cmdInput = document.getElementById('cmd-input');
+
+        function openCmdPalette() {
+            if (!cmdModal) return;
+            cmdModal.classList.remove('hidden');
+            cmdModal.classList.add('flex');
+            cmdInput.value = '';
+            filterCmds('');
+            setTimeout(() => cmdInput.focus(), 50);
+        }
+
+        function closeCmdPalette() {
+            if (!cmdModal) return;
+            cmdModal.classList.add('hidden');
+            cmdModal.classList.remove('flex');
+        }
+
+        function filterCmds(query) {
+            const q = query.toLowerCase();
+            document.querySelectorAll('.cmd-item').forEach(btn => {
+                btn.style.display = btn.textContent.toLowerCase().includes(q) ? 'flex' : 'none';
+            });
+        }
+
+        cmdInput.addEventListener('input', (e) => filterCmds(e.target.value));
+        cmdModal.addEventListener('click', (e) => {
+            if (e.target === cmdModal) closeCmdPalette();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                cmdModal.classList.contains('hidden') ? openCmdPalette() : closeCmdPalette();
+            } else if (e.key === 'Escape') {
+                closeCmdPalette();
+                closeProjectModal();
+            }
+        });
+
+        function cmdAction(type, target) {
+            closeCmdPalette();
+            if (type === 'scroll') {
+                const el = document.querySelector(target);
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+            } else if (type === 'project') {
+                openProjectModal(target);
+            } else if (type === 'print') {
+                window.print();
+            }
+        }
+
+        // Live Profile Photo Upload (Client-side Preview)
+        function handlePhotoUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('profile-photo-img');
+                if (img && e.target && e.target.result) {
+                    img.src = e.target.result;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+</body>
+</html>
